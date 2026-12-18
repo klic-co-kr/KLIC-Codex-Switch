@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-14
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run test suite
+        run: |
+          rc=0
+          for t in tests/*.sh; do
+            echo ""
+            echo "=== $t ==="
+            if ! bash "$t"; then
+              echo "FAILED: $t"
+              rc=1
+            fi
+          done
+          exit $rc
